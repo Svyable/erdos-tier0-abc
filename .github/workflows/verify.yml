@@ -27,11 +27,23 @@ jobs:
       - name: Audit Tier0 path for sorry and axioms
         run: |
           set -o pipefail
-          lake env lean Tier0.lean | tee axioms.txt
+          # Elaborate the three module files directly: they carry the
+          # `#print axioms` lines. (The root Tier0.lean only imports them,
+          # so auditing it alone produces no axiom output.)
+          lake env lean Tier0/Rad.lean Tier0/Abc.lean Tier0/Conditionals.lean | tee axioms.txt
           if grep -q "declaration uses 'sorry'" axioms.txt; then
             echo "SORRY found in Tier0 path"; exit 1
           fi
           if grep -q "sorryAx" axioms.txt; then
             echo "sorryAx found in Tier0 path"; exit 1
           fi
-          grep -o "depends on axioms: \[[^]]*\]" axioms.txt | sort -u
+          # The audit must actually see axiom lines; empty output is a
+          # failure, not a pass.
+          if ! grep -q "depends on axioms:" axioms.txt; then
+            echo "No axiom output found; audit inconclusive"; exit 1
+          fi
+          # Every axiom line must be exactly one of the two standard sets.
+          if grep "depends on axioms:" axioms.txt | grep -v "depends on axioms: \[propext, Classical.choice, Quot.sound\]" | grep -v "depends on axioms: \[propext, Quot.sound\]"; then
+            echo "Non-standard axioms found"; exit 1
+          fi
+          grep -o "depends on axioms: \[[^]]*\]" axioms.txt | sort | uniq -c
