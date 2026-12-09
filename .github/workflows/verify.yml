@@ -31,10 +31,18 @@ jobs:
           # `#print axioms` lines. (The root Tier0.lean only imports them,
           # so auditing it alone produces no axiom output.) Lean takes
           # exactly one file per invocation, so run it three times.
+          # On a ref without the modules (scaffold-only main) there is
+          # nothing to audit; `lake build` above is the backstop there.
           : > axioms.txt
           for f in Tier0/Rad.lean Tier0/Abc.lean Tier0/Conditionals.lean; do
-            lake env lean "$f" | tee -a axioms.txt
+            if [ -f "$f" ]; then
+              lake env lean "$f" | tee -a axioms.txt
+            fi
           done
+          if [ ! -s axioms.txt ]; then
+            echo "No Tier0 modules present on this ref; nothing to audit"
+            exit 0
+          fi
           if grep -q "declaration uses 'sorry'" axioms.txt; then
             echo "SORRY found in Tier0 path"; exit 1
           fi
