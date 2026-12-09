@@ -1,0 +1,6 @@
+'Tier0.abc_pow_sixth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tier0.abc_pow_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tier0.tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tier0.finite_of_forall_real_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tier0.factorial_ge_two_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Tier0.primorial_pow_mul_lt_factorial_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
