@@ -1,0 +1,4 @@
+-- Library root for the Tier 0 conditional package.
+-- The Tier 0 modules (Rad, Abc, Conditionals) arrive in PR #1
+-- (branch research/tier0-conditionals). This placeholder keeps
+-- `lake build` green on the scaffold-only main branch.
