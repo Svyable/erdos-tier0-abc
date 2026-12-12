@@ -140,7 +140,7 @@ git -C mathlib-pinned checkout 0df444a360eaa60ab8c11dca51a86af692955474
 ABC_MATHLIB="$PWD/mathlib-pinned" bash research/wronskian/replay.sh
 ```
 
-The replay enforces fatal warnings, checks all 87 named axiom reports
-(70 new) against the standard allowlist, and runs independent exact
+The replay enforces fatal warnings, checks all 93 named axiom reports
+(76 new) against the standard allowlist, and runs independent exact
 integer regressions in normal and optimized Python. The dedicated
 workflow uses the PR head SHA.

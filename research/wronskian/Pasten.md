@@ -92,3 +92,27 @@ Python checks use exact fractions to recover denominator products on
 87,555 assignments, including negative coefficients and degeneracies.
 They test 256 even exponents and include negative controls for lost
 coprimality, lost additivity and a perturbed upper witness.
+
+## A lower bound with unrestricted support
+
+Let r be an odd prime, m=r^k with k positive, b=2^m−1 and c=2^m.
+Suppose d(b)=d(c)≠0. Write S for the prime factors of b with nonzero
+coordinate and H for the maximum absolute coordinate on S. Then
+
+    m r < Σ_{p∈S} |ψ(p)| 2r/p ≤ H(1+log |S|) ≤ H(1+log m).
+
+This is unrestricted_height in HeightFloor.lean. In particular the
+numerator is m² for a prime exponent. Taking k=2 ensures b is composite
+because 2^r−1 is a proper divisor. Neither result assumes squarefreeness.
+
+Indeed ord_p(2) is a nontrivial divisor of r^k, so 2r divides p−1
+and p does not divide m. Write u=|ψ(2)|. The denominator identity forces
+v_p(b) ≤ 1+v_p(u) ≤ u. The triangle inequality on d(b)=cmψ(2)/2
+now gives the first strict inequality after cancelling u>0 and using
+b<c. In increasing order the j-th prime in S is at least 1+2rj.
+Summing 1/j gives the logarithm, and 2^|S| ≤ b < 2^m. The spacing and
+logarithm estimates are both proved in PrimeSpacing.lean.
+
+The dependence on the actual number of coordinates is useful here.
+Coordinates which vanish only modulo their own prime are still counted.
+This logarithmic-height obstruction leaves room for a power saving in c.
