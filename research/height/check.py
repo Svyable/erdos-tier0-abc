@@ -174,6 +174,82 @@ def endpoint_checks():
     print('dyadic spacing tests', count, 'isolated index', p)
 
 
+def spectrum_checks():
+    # Compute the minimum max-norm for each small output, directly from
+    # the six original integers. The two half-boxes are independent.
+    count = 0
+    for t in range(1, 7):
+        b = 15*t
+        w = sum((rows(b, p) for p in (2, 3, 5)), ())
+        limit = 5*t
+        r = range(-limit, limit+1)
+        unit = b*(b+1)//30
+        left = {}
+        for i,j,k in product(r, repeat=3):
+            z = i*w[0]+j*w[1]+k*w[2]
+            cost = max(abs(i), abs(j), abs(k))
+            left[z] = min(left.get(z, limit+1), cost)
+        found = {}
+        for i,j,k in product(r, repeat=3):
+            z = i*w[3]+j*w[4]+k*w[5]
+            cost = max(abs(i), abs(j), abs(k))
+            for m in (1, 2, 3, 4):
+                a = left.get(m*unit-z)
+                if a is not None:
+                    found[m] = min(found.get(m, limit+1), max(a, cost))
+        expected = {4: (29*t+8)//7}
+        for H in range(limit+1):
+            if 7*H >= 34*t+1+5*((H+1)%2):
+                expected[1] = H
+                break
+        check(found == expected, 'small spectrum', t, found, expected)
+        count += (2*limit+1)**6
+    print('exact spectrum by split enumeration t=1..6, box points', count)
+
+
+def parity_search():
+    # Every candidate c up to the witness has all prime factors below 68.
+    # Enumerate the possible c by sorted factor lists, then factor c-1.
+    bound = 154982971
+    check((8*68)**3 > bound)
+    primes = [p for p in range(2, 68) if all(p % i for i in range(2, isqrt(p)+1))]
+
+    def smooth(n, b):
+        for p in primes:
+            if p >= 7 and (8*p)**3 >= b:
+                break
+            while n % p == 0:
+                n //= p
+        return n == 1
+
+    def candidates(c, start):
+        if c > 1 and c % 15 == 1 and smooth(c, c-1) and smooth(c-1, c-1):
+            yield c
+        for i in range(start, len(primes)):
+            p = primes[i]
+            if c*p > bound:
+                break
+            if p not in (3, 5):
+                yield from candidates(c*p, i)
+
+    misses = []
+    for c in candidates(1, 0):
+        t = (c-1)//15
+        H = (34*t+7)//7
+        if 7*H < 34*t+1+5*((H+1)%2):
+            misses.append((c, H))
+    check(misses == [(bound, 50184962)], 'first parity failure', misses)
+    t = (bound-1)//15
+    H = 50184963
+    k = -H+(H+1)%2
+    x, y = (-34*t-1-5*k)//2, (-2*t-1-k)//2
+    coef = -k, -k, -x, -y, 1+3*t, -3*t
+    w = sum((rows(bound-1, p) for p in (2, 3, 5)), ())
+    check(max(map(abs, coef)) == H and
+          30*sum(a*z for a, z in zip(coef, w)) == bound*(bound-1), 'parity witness')
+    print('first missed parity surcharge', misses[0], 'next coefficients', coef)
+
+
 if __name__ == '__main__':
     exact()
     brute()
@@ -181,3 +257,5 @@ if __name__ == '__main__':
     three_prime_test()
     pade_checks()
     endpoint_checks()
+    spectrum_checks()
+    parity_search()
