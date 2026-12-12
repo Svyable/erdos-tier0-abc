@@ -78,7 +78,33 @@ def dominant():
     print('largest-pair tests against total lower envelope',count)
 
 
+def three_prime_test():
+    # Independent attainable heights and a full meet-in-the-middle search below them.
+    for t in range(1, 10001):
+        b = 15*t
+        h = (29*t+8)//7
+        d = 7*h-29*t
+        J = d % 2
+        K = 1-J
+        X = (d-3*J-2*K)//2
+        k = K-h
+        a = J-h, k, X-h, (-7*t-1-k)//2, -1-3*t, 3*t
+        w = sum((rows(b, p) for p in (2, 3, 5)), ())
+        check(max(map(abs, a)) == h, t, h, a)
+        check(15*sum(i*z for i, z in zip(a, w)) == 2*b*(b+1), t)
+        if t <= 6:
+            r = range(1-h, h)
+            targets = [i*b*(b+1)//30 for i in range(-4, 5) if i]
+            lo = {i*w[0]+j*w[1]+k*w[2] for i,j,k in product(r, repeat=3)}
+            for i,j,k in product(r, repeat=3):
+                rhs = i*w[3]+j*w[4]+k*w[5]
+                for target in targets:
+                    check(target-rhs not in lo, t, h, target)
+    print('exact three-prime identities 10000, exhaustive minimality t=1..6')
+
+
 if __name__ == '__main__':
     exact()
     brute()
     dominant()
+    three_prime_test()

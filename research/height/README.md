@@ -115,15 +115,46 @@ output independently of the coefficients needs another argument.
 
 Base 8a629018da48453e493a077fb2f7c3e068a7959c, Lean 4.33.1,
 Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. The replay pins and
-builds four pinned donor modules followed by the five new modules.
+builds four pinned donor modules followed by the seven height modules.
 With the pinned Mathlib build available, run from the repository root
 
     ABC_MATHLIB=/absolute/path/to/mathlib bash research/height/replay.sh
 
-This checks 24 new named declarations and 16 donor declarations,
+This checks 34 new named declarations and 16 donor declarations,
 warnings fatal, with standard axioms only. The temporary Layers copy adds
 one axiom print command for the parent helper pow_gt. It runs exact Python
 arithmetic both normally and with assertions disabled. The experiments
 include a constructive upper bound, the strict threshold, mixed signs
 and all lower-row contributions taken with adverse signs. The isolated
 replay is separate from the root Lake package.
+
+## Exact threshold and a general separation test
+
+The later module [Exact.lean](Exact.lean) optimizes all six integral
+coefficients simultaneously. For b=15t and t a positive integer, allow
+only the two corrected rows at 2 and both rows at each of 3 and 5.
+The least coefficient height giving 0 < 6|W| < b(b+1) is exactly
+
+    ceil((29t+2)/7).
+
+This is Three.threshold, stated as an equivalence for every integer
+budget H. Three.upper attains W=2b(b+1)/15 with that budget.
+The lower bound decodes -30W/(b(b+1)) into an integer. Two successive
+bounds on the leading term force the coefficients at 5 up to simultaneous
+sign. A congruence then excludes the last two possible smaller budgets.
+This theorem optimizes the indicated three primes only.
+
+[Separation.lean](Separation.lean) proves the integer determinant
+inequality pair_separation for any active odd pair. Put d=b^p, n=(b+1)^p.
+For two integer pairs (q,r),(s,t) with qt-rs nonzero, one of them, say
+(q,r), satisfies
+
+    d ≤ |q| |du+nv| + |v| |dr-nq|.
+
+The theorem identifies du+nv with the original determinant pair after
+clearing p and restoring the linear terms. It takes the two pairs as
+inputs. Construction and asymptotic estimates for Padé approximants lie
+outside these Lean files. The extended replay audits 50 declarations in
+all. It checks the new witnesses for t=1 through 10000 and exhaustively
+excludes every smaller budget for t=1 through 6 by splitting the six
+coefficients into two groups of three.
