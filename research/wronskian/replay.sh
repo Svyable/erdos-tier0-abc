@@ -36,7 +36,7 @@ for file in [*Path('.').glob('*.lean'), *Path('Tier0').glob('*.lean')]:
     if re.search(r'\b(sorry|admit|native_decide|axiom|constant|unsafe)\b', source):
         raise SystemExit(f'forbidden token in {file}')
 PY
-for m in Tier0/Rad Tier0/Abc FermatRows Peel ExactSpan Ceiling Layers OrderBound Thin Budget Adaptive Universal; do
+for m in Tier0/Rad Tier0/Abc FermatRows Peel ExactSpan Ceiling Layers OrderBound Thin Budget Adaptive Universal Denominator WronskianDen PrimeCoordinate CoordinateBudget PastenGrowth TwoSites SharpGrowth; do
   echo "Checking $m"
   lean -DwarningAsError=true -o "$m.olean" "$m.lean" 2>&1 | tee "$m.log"
 done
@@ -57,7 +57,7 @@ for file in [*Path('.').glob('*.lean'), *Path('Tier0').glob('*.lean')]:
         seen.add(m[1])
     if expected != actual or not actual:
         raise SystemExit((file, expected ^ actual))
-if len(seen) != 60:
+if len(seen) != 87:
     raise SystemExit(f'unexpected report count {len(seen)}')
 print('PASS',len(seen),'standard-only axiom reports')
 PY

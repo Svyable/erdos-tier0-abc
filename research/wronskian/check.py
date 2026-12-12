@@ -71,3 +71,69 @@ def test():
 
 if __name__ == "__main__":
     test()
+
+
+def valuation(n, p):
+    e = 0
+    while n and n % p == 0:
+        n //= p
+        e += 1
+    return e
+
+
+def coordinates(n, weights):
+    from fractions import Fraction
+    terms = [(p, valuation(n, p) * weights.get(p, 0)) for p in primes(n)]
+    ratio = sum((Fraction(t, p) for p, t in terms), Fraction())
+    active = prod(p for p, t in terms if t % p)
+    require(active == ratio.denominator, (n, weights, ratio))
+    return int(ratio * n), active
+
+
+def pasten():
+    from itertools import product
+    total = additive = nonzero = 0
+    for c in range(2, 26):
+        for a in range(1, c):
+            b = c - a
+            if gcd(a, b) != 1:
+                continue
+            t = a*b*c
+            ps = list(primes(t))
+            for values in product(range(-2, 3), repeat=len(ps)):
+                weights = dict(zip(ps, values))
+                (x, u), (y, v), (z, w) = [coordinates(i, weights) for i in (a, b, c)]
+                total += 1
+                if x+y != z:
+                    continue
+                additive += 1
+                wronskian = a*y-b*x
+                nonzero += int(wronskian != 0)
+                require(u*v*w*gcd(t, wronskian) == t, (a, b, weights))
+                if a == 1 and len(list(primes(c))) == 1:
+                    q = next(primes(c))
+                    require(v*gcd(b, valuation(c, q)*weights[q]) == b, (b, c, weights))
+    # Check the two-coordinate witnesses without factoring large Mersenne numbers.
+    for m in range(2, 514, 2):
+        c = 2**m
+        b = c-1
+        e = valuation(b, 3)
+        x, y = b*e, 3*(c//2)*m
+        require(b % 3 == 0 and (b//3)*e*y == (c//2)*m*x != 0, m)
+        require(max(x, y) <= 3*m*c and (e*y) % 3 == 0, m)
+        require((b//3)*e*(y+1) != (c//2)*m*x, m)
+    # Primitive and additive hypotheses matter for the three-factor identity.
+    def identity(a, b, weights):
+        c = a+b
+        (x, u), (y, v), (z, w) = [coordinates(i, weights) for i in (a, b, c)]
+        return (x+y == z, u*v*w*gcd(a*b*c, a*y-b*x) == a*b*c)
+    require(identity(1, 1, {2: 1}) == (False, False), "additivity removed")
+    require(identity(3, 3, {3: 1}) == (True, False), "coprimality removed")
+    require(coordinates(4, {2: 1}) == (4, 1), "inactive valuation")
+    require(coordinates(6, {2: 2, 3: -3}) == (0, 1), "inactive cancellation")
+    print("PASS", total, "coordinate assignments,", additive, "additive,", nonzero,
+          "nondegenerate, 256 two-coordinate witnesses")
+
+
+if __name__ == "__main__":
+    pasten()

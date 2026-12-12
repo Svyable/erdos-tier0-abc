@@ -107,6 +107,12 @@ For a small check take c=2^20, a=1, b=c−1, K=1, ε=1/2. The radical is
 Then D²R ≤ 677564418630 < 1099511627776 = c². The abc inequality itself
 holds here, since R³ exceeds c².
 
+## Pasten derivatives
+
+[Sharp growth and exact denominators](Pasten.md) gives a separate theorem
+for the Leibniz derivations, with an explicit nonzero upper witness on
+the same family as the lower bound. All steps are formalized.
+
 ## Sources and replay
 
 * [Buium's survey](https://arxiv.org/abs/1308.5194) describes the Fermat
@@ -134,7 +140,7 @@ git -C mathlib-pinned checkout 0df444a360eaa60ab8c11dca51a86af692955474
 ABC_MATHLIB="$PWD/mathlib-pinned" bash research/wronskian/replay.sh
 ```
 
-The replay enforces fatal warnings, checks all 60 named axiom reports
-(43 new) against the standard allowlist, and runs independent exact
+The replay enforces fatal warnings, checks all 87 named axiom reports
+(70 new) against the standard allowlist, and runs independent exact
 integer regressions in normal and optimized Python. The dedicated
 workflow uses the PR head SHA.
