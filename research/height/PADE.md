@@ -82,15 +82,16 @@ The quantified definitions are Rep, Barrier, Hard and Hit. Hard includes
 attainment, minimality among all nonzero absolute values, and the lower
 bound on every representation of the same w. The diagonal uses classical
 choice from cofinal endpoints. The proof does not claim that the diagonal
-is the specific primorial sequence in the manuscript or identify the exact
-minimum cost for unrestricted support at threshold T/6. It gives no
+is the specific primorial sequence in the manuscript.
+The [full-support extension](SPECTRUM.md) now gives both exact thresholds
+and the short spectrum on a common increasing sequence. It gives no
 conclusion on the truth of abc or on other arithmetic derivatives.
 
 ## Reproduction
 
 Use the height replay in this directory with the pinned Mathlib checkout
-described in README.md. The full run checks 95 named declarations, of
-which 30 are new in the Padé and endpoint argument. The two additional
+described in README.md. The full run checks 122 named declarations, including
+27 added for the full-support spectrum. The two additional
 pinned source files Peel.lean and ExactSpan.lean belong to the existing
 ideal calculation. All theorem files include explicit axiom reports,
 with the pow_gt report added in the temporary copy by the replay.

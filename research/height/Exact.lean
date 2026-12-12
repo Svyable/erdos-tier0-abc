@@ -55,8 +55,8 @@ theorem envelope {b H j k x y u v M : ℤ} (hb : 15 ≤ b)
   · rw [abs_of_nonpos he]
     linarith only [h₁.2,h₂.2,h₃.2,h₄.2,h₅.2,hn.1]
 
-theorem force_five {t H j k x y u v : ℤ} (ht : 1 ≤ t)
-    (h : Box H j k x y u v) (hh : 7*H ≤ 29*t+1)
+theorem force_five_linear {t H j k x y u v : ℤ} (ht : 1 ≤ t)
+    (h : Box H j k x y u v) (hh : H ≤ 5*t)
     (hn : |code (15*t) j k x y u v| ≤ 4)
     (hne : code (15*t) j k x y u v ≠ 0) :
     (u+v = -1 ∧ v = 3*t) ∨ (u+v = 1 ∧ v = -3*t) := by
@@ -67,10 +67,10 @@ theorem force_five {t H j k x y u v : ℤ} (ht : 1 ≤ t)
   have htH := mul_le_mul_of_nonneg_right hh (show 0 ≤ t by omega)
   have step (m : ℤ) (hm : m ≤ |carry (15*t) u v|) :=
     mul_le_mul_of_nonneg_right hm (show 0 ≤ (15*t)^2+15*t+1 by nlinarith)
-  have hd : |carry (15*t) u v| ≤ 3 := by
+  have hd : |carry (15*t) u v| ≤ 4 := by
     by_contra! hbad
     have h1 := envelope hb h (show |u+v| ≤ 2*H by rw [abs_le]; omega) hn
-    have h2 := step 4 (by omega)
+    have h2 := step 5 (by omega)
     linarith only [h1,h2,htH,ht2,ht,hh]
   have hs : |u+v| ≤ 1 := by
     unfold carry at hd
@@ -99,6 +99,13 @@ theorem force_five {t H j k x y u v : ℤ} (ht : 1 ≤ t)
   · rw [ha,one_mul] at hd'
     omega
 
+
+theorem force_five {t H j k x y u v : ℤ} (ht : 1 ≤ t)
+    (h : Box H j k x y u v) (hh : 7*H ≤ 29*t+1)
+    (hn : |code (15*t) j k x y u v| ≤ 4)
+    (hne : code (15*t) j k x y u v ≠ 0) :
+    (u+v = -1 ∧ v = 3*t) ∨ (u+v = 1 ∧ v = -3*t) := by
+  exact force_five_linear ht h (by omega) hn hne
 
 theorem impossible {t H j k x y u v : ℤ} (ht : 1 ≤ t)
     (h : Box H j k x y u v) (hh : 7*H ≤ 29*t+1)
@@ -206,6 +213,7 @@ theorem threshold {t H : ℤ} (ht : 1 ≤ t) :
 
 #print axioms decode
 #print axioms envelope
+#print axioms force_five_linear
 #print axioms force_five
 #print axioms impossible
 #print axioms lower
