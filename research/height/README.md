@@ -1,5 +1,7 @@
 # How costly is a short Fermat quotient determinant?
 
+For the all-degree Padé obstruction and the increasing sequence of hard minima see [PADE.md](PADE.md).
+
 **Unconditional theorem.** A bound on the coefficients introduces a second
 obstruction after one allows every prime of the triple. There is a
 nonvacuous family on which even the weak target 0 < |W| < abc/6 requires
@@ -113,14 +115,15 @@ output independently of the coefficients needs another argument.
 
 ## Reproduction
 
-Base 8a629018da48453e493a077fb2f7c3e068a7959c, Lean 4.33.1,
-Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. The replay pins and
-builds four pinned donor modules followed by the seven height modules.
+The Padé extension starts from eca3246e921930d9ceefdbc73fc8ee44d18def0e.
+Use Lean 4.33.1 and
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. The replay builds
+six pinned donor modules and the height modules.
 With the pinned Mathlib build available, run from the repository root
 
     ABC_MATHLIB=/absolute/path/to/mathlib bash research/height/replay.sh
 
-This checks 34 new named declarations and 16 donor declarations,
+The replay now checks 95 named declarations including the donor modules,
 warnings fatal, with standard axioms only. The temporary Layers copy adds
 one axiom print command for the parent helper pow_gt. It runs exact Python
 arithmetic both normally and with assertions disabled. The experiments
@@ -153,8 +156,9 @@ For two integer pairs (q,r),(s,t) with qt-rs nonzero, one of them, say
 
 The theorem identifies du+nv with the original determinant pair after
 clearing p and restoring the linear terms. It takes the two pairs as
-inputs. Construction and asymptotic estimates for Padé approximants lie
-outside these Lean files. The extended replay audits 50 declarations in
-all. It checks the new witnesses for t=1 through 10000 and exhaustively
-excludes every smaller budget for t=1 through 6 by splitting the six
+inputs. The [Padé extension](PADE.md) constructs such pairs and proves
+their bounds in Lean. The three-prime and earlier modules account for
+50 declarations. The Python checks test the witnesses for t=1 through
+10000 and exhaustively
+exclude every smaller budget for t=1 through 6 by splitting the six
 coefficients into two groups of three.

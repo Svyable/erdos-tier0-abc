@@ -75,8 +75,9 @@ theorem realize {c : ℕ} (hc : 1<c) (he : 2 ∣ c) :
     have hcst : cost P t = radical c := by
       have heq : support P t = t.primeFactors := by
         unfold support
-        apply filter_true_of_mem
-        exact fun _ h => h
+        ext i
+        simp only [mem_filter]
+        exact ⟨And.left, fun h => ⟨h,h⟩⟩
       exact congrArg (fun s : Finset ℕ => ∏ p ∈ s, p) heq
     rw [← hcst,← Nat.cast_mul,cost_mul_least]
   have hw : 0 < (least P t:ℤ) := by

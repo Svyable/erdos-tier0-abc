@@ -45,3 +45,52 @@ only integers. PadeGap.lean applies the determinant inequality from
 Separation.lean to the actual pair and sums all possible lower contributions.
 The full cost includes both orientations, the two corrected rows and all
 sign patterns. No Padé existence hypothesis is used.
+
+## From a finite gap to one increasing sequence
+
+The endpoint argument uses powers of two throughout. Given a natural
+exponent A, set m=A+1 and L=2m+6. Choose a positive n with L φ(n)<n.
+For all sufficiently large k put
+
+    c = (2^n)^(2^(k+1)),    b = c−1,    T = bc,    R = rad(T).
+
+* **smooth_budget** (file SmoothBudget.lean) applies the
+  existing order estimate to the rearrangement c=(2^(2^(k+1)))^n.
+  All odd prime divisors p of T satisfy (8p)^L < b uniformly in p.
+* **Dyadic.lean** uses the order of 2^n modulo each odd p dividing b.
+  That order is a power of two. Above (2^n)^(2^r) the primes are all
+  1 modulo 2^r. Taking r=2m+2 gives the gap for any largest index
+  beyond B=(2^n)^(2^r)+2m+5. The prime divisors of
+  (2^n)^(2^k)+1 have order 2^(k+1), so R>2^(k+1).
+* **Realize.lean** turns membership in the ideal of the actual prime
+  divisors into finite coefficient vectors by induction on the span.
+  It then removes zero pairs. The result Rep c H w has precisely the
+  original support restrictions, with repeated coefficients consolidated.
+* **Superpoly.lean** proves polynomial_barrier. For each A there are
+  fixed n>0 and F>0 such that eventually along these endpoints, every
+  nonzero value W of height at most c^A satisfies T ≤ F |W|. Indeed,
+  c^A ≤ b^m eventually. If |W| ≤ T the largest active prime must be
+  at most B. Multiplying all rows by F=B! clears every denominator.
+  The case |W|>T needs no estimate. The constant F depends on A and n.
+* **TwoScales.lean** combines the diagonal choice with the earlier
+  three-and-five witness. The theorem two_scales gives one strictly
+  increasing C such that at c=C(j) a nonzero value below T/6 in
+  absolute value exists with height at most 2c. The least positive value
+  w=T/R is attained, and every representation of w costs height >c^j.
+
+The quantified definitions are Rep, Barrier, Hard and Hit. Hard includes
+attainment, minimality among all nonzero absolute values, and the lower
+bound on every representation of the same w. The diagonal uses classical
+choice from cofinal endpoints. The proof does not claim that the diagonal
+is the specific primorial sequence in the manuscript or identify the exact
+minimum cost for unrestricted support at threshold T/6. It gives no
+conclusion on the truth of abc or on other arithmetic derivatives.
+
+## Reproduction
+
+Use the height replay in this directory with the pinned Mathlib checkout
+described in README.md. The full run checks 95 named declarations, of
+which 30 are new in the Padé and endpoint argument. The two additional
+pinned source files Peel.lean and ExactSpan.lean belong to the existing
+ideal calculation. All theorem files include explicit axiom reports,
+with the pow_gt report added in the temporary copy by the replay.

@@ -13,7 +13,7 @@ def cutoff (n m : ℕ) := (2^n:ℕ)^(2^(2*m+2))+2*m+5
 
 theorem endpoint_large {n k : ℕ} (hn : 0<n) :
     2^(k+1) < endpoint n k := by
-  have hx : 2 ≤ (2:ℕ)^n := one_lt_pow₀ (by decide) hn.ne'
+  have hx : 2 ≤ (2:ℕ)^n := one_lt_pow₀ (by decide : 1 < (2:ℕ)) hn.ne'
   exact Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_left hx _)
 
 theorem radical_large {n k : ℕ} (hn : 0<n) :
@@ -142,7 +142,7 @@ theorem least_value {c : ℕ} (hc : 1<c) {w : ℤ}
   have hz : 0 < (radical c:ℤ)*|total b s u v| := mul_pos hh (abs_pos.mpr hy)
   have hle : (radical c:ℤ)*w ≤ (radical c:ℤ)*|total b s u v| := by
     apply Int.le_of_dvd hz
-    rw [← abs_of_pos hh,← abs_mul]
+    rw [← abs_of_pos hh,← abs_mul,abs_of_pos hh]
     exact (dvd_abs _ _).mpr hdiv
   exact le_of_mul_le_mul_left hle hh
 
