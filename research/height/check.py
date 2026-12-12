@@ -103,8 +103,43 @@ def three_prime_test():
     print('exact three-prime identities 10000, exhaustive minimality t=1..6')
 
 
+def pade_checks():
+    # Use raw integer powers for the residual. The determinant product
+    # checks the sign and normalization independently of the shift identity.
+    count = 0
+    for b in (1, 2, 15, 16, 187, 10**8+7):
+        for p in range(1, 65):
+            x = 2*b+1
+            qs, rs = [1, x-p], [1, x+p]
+            det = 2*p
+            for a in range(p+1):
+                if a >= 2:
+                    for seq in (qs, rs):
+                        seq.append((2*a-1)*x*seq[-1] + (p*p-(a-1)**2)*seq[-2])
+                if a > 0:
+                    if a > 1:
+                        det *= (a-1)**2-p*p
+                    check(qs[a-1]*rs[a]-rs[a-1]*qs[a] == det != 0, b, p, a)
+                err = b**p*rs[a] - (b+1)**p*qs[a]
+                check(abs(err)*(b+1)**(a+1) <= (p+a+1)**(2*a+1)*(b+1)**p, b, p, a)
+                check(abs(qs[a]) <= (8*p*b)**a, b, p, a)
+                count += 1
+            check(err == 0, 'terminal exactness', b, p)
+    # Even a very large gap cannot replace the height condition.
+    for p in (5, 7, 11):
+        b = (8*p)**6+1
+        u, v = rows(b, p)
+        check(min(abs(i*u+j*v) for i,j in product(range(-1,2),repeat=2)
+                  if i or j) > b*(b+1), 'gap at m=0', p)
+        g = gcd(u, v)
+        a, z = v//g, -u//g
+        check(a*u+z*v == 0 and max(abs(a), abs(z)) > 1, 'large coefficients', p)
+    print('Padé residuals and consecutive determinants', count)
+
+
 if __name__ == '__main__':
     exact()
     brute()
     dominant()
     three_prime_test()
+    pade_checks()

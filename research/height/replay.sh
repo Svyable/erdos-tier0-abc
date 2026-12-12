@@ -17,7 +17,7 @@ printf "\n#print axioms Tier0.FermatRows.pow_gt\n" >> Layers.lean
 lean --version | grep -F 819816b2e0a3bf405af45ae5c7af2491d8f5bee6
 export LEAN_PATH="$tmp:$math/.lake/build/lib/lean"
 for l in "$math"/.lake/packages/*/.lake/build/lib/lean; do export LEAN_PATH="$LEAN_PATH:$l"; done
-for m in FermatRows Layers OrderBound Thin Gap Range Sharp Obstruction Window Exact Separation; do
+for m in FermatRows Layers OrderBound Thin Gap Range Sharp Obstruction Window Exact Separation Pade PadeBounds PadeGap; do
   lean -DwarningAsError=true -o "$m.olean" "$m.lean" 2>&1 | tee "$m.log"
 done
 python3 - <<'PY'
@@ -39,7 +39,7 @@ for file in Path('.').glob('*.lean'):
         seen.add(m[1])
     if expected != actual or not actual:
         raise SystemExit((file,expected ^ actual))
-if len(seen) != 50:
+if len(seen) != 63:
     raise SystemExit('wrong total')
 print('PASS',len(seen),'named axiom audits')
 PY
