@@ -34,7 +34,7 @@ jobs:
       - name: Fetch cached dependencies
         working-directory: mathlib-pinned
         run: |
-          mapfile -t modules < <(awk '/^import Mathlib\./{ print $2 }' ../research/wronskian/{FermatRows,Layers,OrderBound,Thin}.lean ../research/height/*.lean | sort -u)
+          mapfile -t modules < <(awk '/^import Mathlib\./{ print $2 }' ../research/wronskian/{FermatRows,Layers,OrderBound,Thin,Peel,ExactSpan}.lean ../research/height/*.lean | sort -u)
           lake exe cache get "${modules[@]}"
       - name: Check proofs and independent experiments
         run: ABC_MATHLIB="$PWD/mathlib-pinned" bash research/height/replay.sh
