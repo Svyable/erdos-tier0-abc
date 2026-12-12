@@ -45,12 +45,12 @@ theorem spacing {n k p i m : ℕ} (hn : 0<n) (hp : p.Prime) (hi : i.Prime)
     budget if the output is no larger than the product. -/
 theorem confined {n k m : ℕ} (hn : 0<n)
     (hsm : ∀ p : ℕ, p.Prime → 2 < p → p ∣ (endpoint n k-1)*endpoint n k →
-      (8*(p:ℤ))^(2*m+6) < (↑(endpoint n k-1):ℤ))
+      (8*(p:ℤ))^(2*m+6) < (↑((endpoint n k-1):ℕ):ℤ))
     {H : ℤ} {s : Finset ℕ} {u v : ℕ → ℤ} (hs : Active s u v H)
     (hd : ∀ p ∈ s, p ∣ (endpoint n k-1)*endpoint n k)
-    (hH : H ≤ (↑(endpoint n k-1):ℤ)^m)
-    (hw : |total (↑(endpoint n k-1):ℤ) s u v| ≤
-      (↑(endpoint n k-1):ℤ)*((↑(endpoint n k-1):ℤ)+1)) :
+    (hH : H ≤ (↑((endpoint n k-1):ℕ):ℤ)^m)
+    (hw : |total (↑((endpoint n k-1):ℕ):ℤ) s u v| ≤
+      (↑((endpoint n k-1):ℕ):ℤ)*((↑((endpoint n k-1):ℕ):ℤ)+1)) :
     ∀ p ∈ s, p ≤ cutoff n m := by
   intro i hi
   by_contra! hbad
@@ -84,7 +84,7 @@ theorem polynomial_barrier (A : ℕ) :
   have hka : 2^A ≤ (2:ℕ)^(k+1) := Nat.pow_le_pow_right (by decide) (by omega)
   have hb' : (2:ℤ)^A ≤ b := by
     have ht : 2^A ≤ endpoint n k - 1 := by omega
-    change (2:ℤ)^A ≤ (↑(endpoint n k-1):ℤ)
+    change (2:ℤ)^A ≤ (↑((endpoint n k-1):ℕ):ℤ)
     exact_mod_cast ht
   have hb : 1 ≤ b := (one_le_pow₀ (by decide : (1:ℤ) ≤ 2)).trans hb'
   have hc' : (c:ℤ) = b+1 := by unfold b; omega
@@ -148,13 +148,13 @@ theorem least_value {c : ℕ} (hc : 1<c) {w : ℤ}
 
 /-- Existence, minimality and hardness concern the same value at the same endpoint. -/
 def Hard (c A : ℕ) : Prop :=
-  1<c ∧ ∃ w : ℤ, 0<w ∧ (radical c:ℤ)*w = ↑((c-1)*c) ∧
+  1<c ∧ 15 ∣ c-1 ∧ ∃ w : ℤ, 0<w ∧ (radical c:ℤ)*w = ↑((c-1)*c) ∧
     (∃ H : ℤ, Rep c H w) ∧
     (∀ H y : ℤ, Rep c H y → y ≠ 0 → w ≤ |y|) ∧
     ∀ H : ℤ, Rep c H w → (c:ℤ)^A < H
 
 theorem cofinal (A N : ℕ) : ∃ c : ℕ, N < c ∧ Hard c A := by
-  obtain ⟨n,hn,F,_,d,hbar⟩ := polynomial_barrier A
+  obtain ⟨n,hn,F,hF,d,hbar⟩ := polynomial_barrier A
   let k := d+F+N
   let c := endpoint n k
   have hk : k+1 < 2^(k+1) := Nat.lt_two_pow_self
@@ -168,7 +168,14 @@ theorem cofinal (A N : ℕ) : ∃ c : ℕ, N < c ∧ Hard c A := by
     change 2 ∣ (2^n:ℕ)^(2^(k+1))
     exact dvd_pow (dvd_pow (dvd_refl 2) hn.ne') (by positivity)
   obtain ⟨H,w,hrep,hw,heq⟩ := realize hc he
-  refine ⟨c,by unfold k at hcl; omega,hc,w,hw,heq,⟨H,hrep⟩,?_,?_⟩
+  have h15 : 15 ∣ c-1 := by
+    have hk1 : 2 ≤ k+1 := by unfold k; omega
+    have h4 : 4 ∣ n*2^(k+1) :=
+      dvd_mul_of_dvd_right (Nat.pow_dvd_pow 2 hk1) n
+    change 15 ∣ (2^n:ℕ)^(2^(k+1))-1
+    rw [← pow_mul]
+    exact Nat.pow_sub_one_dvd_pow_sub_one 2 h4
+  refine ⟨c,by unfold k at hcl; omega,hc,h15,w,hw,heq,⟨H,hrep⟩,?_,?_⟩
   · exact fun _ _ hr hy => least_value hc heq hr hy
   · intro h hr
     by_contra! hh

@@ -11,7 +11,7 @@ open Real
 theorem smooth_budget (L : ℕ) (hL : 0<L) :
     ∃ n : ℕ, 0<n ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀, ∀ p : ℕ, p.Prime → 2 < p →
       p ∣ ((2^n)^(2^k)-1)*(2^n)^(2^k) →
-        (8*(p:ℤ))^L < (↑((2^n:ℕ)^(2^k)-1):ℤ) := by
+        (8*(p:ℤ))^L < (↑(((2^n:ℕ)^(2^k)-1):ℕ):ℤ) := by
   obtain ⟨n,hn,hthin⟩ := thin L (by positivity)
   have hlog : 0 < log 2 := log_pos (by norm_num)
   have hpos : 0 < ((n:ℝ) - L*(n.totient:ℝ))*log 2 := mul_pos (sub_pos.mpr hthin) hlog
@@ -21,7 +21,7 @@ theorem smooth_budget (L : ℕ) (hL : 0<L) :
   have he : (2^n:ℕ)^(2^k) = (2^(2^k):ℕ)^n := by
     rw [← pow_mul, Nat.mul_comm, pow_mul]
   rw [he] at hdiv ⊢
-  let a := 2^k
+  let a : ℕ := 2^k
   have ha : 0<a := by unfold a; positivity
   have had : d ≤ a := hk.trans (Nat.lt_two_pow_self.le)
   have hc := pow_two ha hn
@@ -40,7 +40,8 @@ theorem smooth_budget (L : ℕ) (hL : 0<L) :
   have hh : 2*(8*p)^L < (2^a:ℕ)^n := by exact_mod_cast hlt
   have hpp' : 0 < (8*p)^L := by positivity
   have ht : (8*p)^L < (2^a:ℕ)^n-1 := by omega
-  exact_mod_cast ht
+  rw [← Nat.cast_lt (α:=ℤ),Nat.cast_pow,Nat.cast_mul,Nat.cast_ofNat] at ht
+  exact ht
 
 #print axioms smooth_budget
 end Tier0.FermatRows.Height.Pade
