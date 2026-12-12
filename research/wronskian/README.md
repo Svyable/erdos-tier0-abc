@@ -109,6 +109,12 @@ holds here, since R³ exceeds c².
 
 ## Pasten derivatives
 
+[The unrestricted Mersenne criterion](Mersenne.md) gives an equivalence
+between a power lower bound on rad(2^m−1) and a power saving in the
+coefficient height on all composite 2^m−1. The proof includes explicit
+constructions and both analytic implications. The radical bound remains
+open in this work.
+
 [Sharp growth and exact denominators](Pasten.md) gives a separate theorem
 for the Leibniz derivations, with an explicit nonzero upper witness on
 the same family as the lower bound. All steps are formalized.
@@ -140,7 +146,7 @@ git -C mathlib-pinned checkout 0df444a360eaa60ab8c11dca51a86af692955474
 ABC_MATHLIB="$PWD/mathlib-pinned" bash research/wronskian/replay.sh
 ```
 
-The replay enforces fatal warnings, checks all 93 named axiom reports
-(76 new) against the standard allowlist, and runs independent exact
+The replay enforces fatal warnings, checks all 115 named axiom reports
+(98 new) against the standard allowlist, and runs independent exact
 integer regressions in normal and optimized Python. The dedicated
 workflow uses the PR head SHA.

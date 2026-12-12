@@ -137,3 +137,80 @@ def pasten():
 
 if __name__ == "__main__":
     pasten()
+
+
+def test_saving():
+    from fractions import Fraction
+    from math import isqrt
+    def cube_root(b):
+        lo, hi = 0, b+1
+        while lo+1 < hi:
+            mid = (lo+hi)//2
+            if mid**3 <= b:
+                lo = mid
+            else:
+                hi = mid
+        return lo
+
+    counts = [0, 0]
+    for m in range(3, 51):
+        b, t = 2**m-1, m*2**(m-1)
+        ps = list(primes(b))
+        e = {p: valuation(b, p) for p in ps}
+        act = [p for p in ps if e[p] % p]
+        if len(act) < 2:
+            continue
+        d = prod(act)
+        z = min(cube_root(b), isqrt(d))
+        weights = {}
+        if ps[-1]*z > b:
+            counts[1] += 1
+            p, q = ps[-1], ps[0]
+            s = b//p
+            weights = {2: 2*s*e[q], p: e[q]*m, q: m*s*q}
+        else:
+            counts[0] += 1
+            a = act[0]
+            x = sum((b//p)*e[p] for p in ps)
+            g = gcd(x, b)
+            require(g*d == b, (m, x, g, d))
+            common = t*pow(x//g, -1, d)
+            y = {p: common % p for p in ps}
+            value = coordinates(b, y)[0]
+            k, rem = divmod(t*g-value, b)
+            require(rem == 0 and abs(k) <= m*g+m*m, (m, k))
+            weights = {p: e[a]*y[p] for p in ps}
+            weights[2] = e[a]*g
+            weights[a] += a*k
+        w = coordinates(b, weights)[0]
+        h = max(map(abs, weights.values()))
+        require(w == t*weights[2] != 0 and h*z <= 3*m*m*b, (m, z, weights))
+        require(b <= m*h*d, (m, h, d))
+        rs = list(primes(m))
+        if m%2 and len(rs) == 1:
+            r = rs[0]
+            used = [p for p in ps if weights[p]]
+            require(all((p-1) % (2*r) == 0 for p in ps), (r, ps))
+            weighted = sum(Fraction(2*r*abs(weights[p]), p) for p in used)
+            harmonic = sum(Fraction(1, j+1) for j in range(len(used)))
+            require(m*r < weighted <= h*harmonic, (m, weights))
+    require(all(counts), counts)
+    print('PASS', counts[0], 'residue lifts and', counts[1], 'large prime lifts')
+
+    # For two primes p<q dividing b=pq, solve q*x+p*y=t*u directly.
+    # A strictly smaller height would force 1 <= u <= (p+q)*(H-1)//t
+    # after a simultaneous sign change. This also bounds the entire search.
+    for m, p, q, u, x, y in [(9, 7, 73, 1, 33, -15), (11, 23, 89, 1, 117, 37),
+                              (23, 47, 178481, 3, 1622, -1898)]:
+        t, h = m*2**(m-1), max(u, abs(x), abs(y))
+        require(list(primes(2**m-1)) == [p, q] and p*q == 2**m-1, m)
+        require(q*x+p*y == t*u != 0, m)
+        for v in range(1, min(h-1, (p+q)*(h-1)//t)+1):
+            for a in range(1-h, h):
+                rest = t*v-q*a
+                require(rest % p or abs(rest//p) >= h, (m, v, a))
+        print('PASS exact minimum height', h, 'at exponent', m)
+
+
+if __name__ == "__main__":
+    test_saving()

@@ -84,7 +84,8 @@ This extends the determinant obstruction at commit
 8a629018da48453e493a077fb2f7c3e068a7959c to the indicated operator.
 The proof reuses the support cost bound, without identifying the two
 derivatives. It excludes a uniform power saving for bounded active
-support. It leaves the unrestricted height problem and abc unresolved.
+support. The [unrestricted criterion](Mersenne.md) identifies the remaining
+radical bound on this family. The general abc question remains unresolved.
 No claim of historical priority.
 
 Use the [pinned replay](README.md#sources-and-replay). The additional
