@@ -1,6 +1,6 @@
 """Independent direct evaluation, no symbolic simplifier or external libraries."""
 from itertools import product
-from math import gcd
+from math import gcd, isqrt
 
 
 def check(ok, *extra):
@@ -137,9 +137,47 @@ def pade_checks():
     print('Padé residuals and consecutive determinants', count)
 
 
+def endpoint_checks():
+    # Exhaust small factors of genuine endpoints, including the cutoff case.
+    count = 0
+    for n in (1, 2, 3):
+        for k in range(4):
+            c = 2**(n*2**(k+1))
+            remaining = c-1
+            primes = [2]
+            d = 3
+            while d <= isqrt(remaining):
+                if remaining % d == 0:
+                    primes.append(d)
+                    while remaining % d == 0:
+                        remaining //= d
+                d += 2
+            if remaining > 1:
+                primes.append(remaining)
+            check(max(primes) > 2**(k+1), 'big factor', n, k)
+            for r in range(5):
+                cutoff = 2**(n*2**r)
+                check(all((p-1) % 2**r == 0 for p in primes if p > cutoff),
+                      'spacing', n, k, r)
+                count += 1
+    # An actual isolated index. Lower contributions are maximized in
+    # absolute value using the triangle inequality over both orientations.
+    c = 2**128
+    b = c-1
+    p = 257
+    check((8*p)**8 < b and all(b*c % i == 0 for i in (2,3,5,17,p)),
+          'finite gap assumptions')
+    U, V = rows(b, p)
+    low = b*sum(abs(z) for i in (2,3,5,17) for z in rows(b, i))
+    # The leading powers cancel for (1,-1).
+    check(abs(U-V)-low > b*c, 'gap under adverse lower signs')
+    print('dyadic spacing tests', count, 'isolated index', p)
+
+
 if __name__ == '__main__':
     exact()
     brute()
     dominant()
     three_prime_test()
     pade_checks()
+    endpoint_checks()

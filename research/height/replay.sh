@@ -8,16 +8,18 @@ test "$(git hash-object ../wronskian/FermatRows.lean)" = 6940a2fd8b165bb5605cfc0
 test "$(git hash-object ../wronskian/Layers.lean)" = 936504bb43a92b9e4fe14830989691ffd67e0f86
 test "$(git hash-object ../wronskian/OrderBound.lean)" = eb0c2d9e0c6131584a4545060e0a7fb7a06054ff
 test "$(git hash-object ../wronskian/Thin.lean)" = d798d01b557fdd1f6ad3186796f1267201bb14bf
+test "$(git hash-object ../wronskian/Peel.lean)" = c7b7fd43e4898bc763046b2e6d24d7f980643c74
+test "$(git hash-object ../wronskian/ExactSpan.lean)" = ab5397f4e5185454531a9a8fcddb665db32c4e74
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-cp lean-toolchain *.lean ../wronskian/{FermatRows,Layers,OrderBound,Thin}.lean "$tmp"
+cp lean-toolchain *.lean ../wronskian/{FermatRows,Layers,OrderBound,Thin,Peel,ExactSpan}.lean "$tmp"
 cd "$tmp"
 # Parent Layers lacks a report for pow_gt. Add only a print command to this temporary copy.
 printf "\n#print axioms Tier0.FermatRows.pow_gt\n" >> Layers.lean
 lean --version | grep -F 819816b2e0a3bf405af45ae5c7af2491d8f5bee6
 export LEAN_PATH="$tmp:$math/.lake/build/lib/lean"
 for l in "$math"/.lake/packages/*/.lake/build/lib/lean; do export LEAN_PATH="$LEAN_PATH:$l"; done
-for m in FermatRows Layers OrderBound Thin Gap Range Sharp Obstruction Window Exact Separation Pade PadeBounds PadeGap; do
+for m in FermatRows Layers OrderBound Thin Gap Range Sharp Obstruction Window Exact Separation Pade PadeBounds PadeGap Peel ExactSpan Realize Dyadic SmoothBudget Superpoly; do
   lean -DwarningAsError=true -o "$m.olean" "$m.lean" 2>&1 | tee "$m.log"
 done
 python3 - <<'PY'
@@ -39,7 +41,7 @@ for file in Path('.').glob('*.lean'):
         seen.add(m[1])
     if expected != actual or not actual:
         raise SystemExit((file,expected ^ actual))
-if len(seen) != 63:
+if len(seen) != 94:
     raise SystemExit('wrong total')
 print('PASS',len(seen),'named axiom audits')
 PY
