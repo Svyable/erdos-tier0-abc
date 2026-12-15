@@ -1,5 +1,7 @@
 # How costly is a short Fermat quotient determinant?
 
+For the all-degree Padé obstruction and the increasing sequence of hard minima see [PADE.md](PADE.md).
+
 **Unconditional theorem.** A bound on the coefficients introduces a second
 obstruction after one allows every prime of the triple. There is a
 nonvacuous family on which even the weak target 0 < |W| < abc/6 requires
@@ -113,17 +115,50 @@ output independently of the coefficients needs another argument.
 
 ## Reproduction
 
-Base 8a629018da48453e493a077fb2f7c3e068a7959c, Lean 4.33.1,
-Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. The replay pins and
-builds four pinned donor modules followed by the five new modules.
+The Padé extension starts from eca3246e921930d9ceefdbc73fc8ee44d18def0e.
+Use Lean 4.33.1 and
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474. The replay builds
+six pinned donor modules and the height modules.
 With the pinned Mathlib build available, run from the repository root
 
     ABC_MATHLIB=/absolute/path/to/mathlib bash research/height/replay.sh
 
-This checks 24 new named declarations and 16 donor declarations,
+The replay now checks 95 named declarations including the donor modules,
 warnings fatal, with standard axioms only. The temporary Layers copy adds
 one axiom print command for the parent helper pow_gt. It runs exact Python
 arithmetic both normally and with assertions disabled. The experiments
 include a constructive upper bound, the strict threshold, mixed signs
 and all lower-row contributions taken with adverse signs. The isolated
 replay is separate from the root Lake package.
+
+## Exact threshold and a general separation test
+
+The later module [Exact.lean](Exact.lean) optimizes all six integral
+coefficients simultaneously. For b=15t and t a positive integer, allow
+only the two corrected rows at 2 and both rows at each of 3 and 5.
+The least coefficient height giving 0 < 6|W| < b(b+1) is exactly
+
+    ceil((29t+2)/7).
+
+This is Three.threshold, stated as an equivalence for every integer
+budget H. Three.upper attains W=2b(b+1)/15 with that budget.
+The lower bound decodes -30W/(b(b+1)) into an integer. Two successive
+bounds on the leading term force the coefficients at 5 up to simultaneous
+sign. A congruence then excludes the last two possible smaller budgets.
+This theorem optimizes the indicated three primes only.
+
+[Separation.lean](Separation.lean) proves the integer determinant
+inequality pair_separation for any active odd pair. Put d=b^p, n=(b+1)^p.
+For two integer pairs (q,r),(s,t) with qt-rs nonzero, one of them, say
+(q,r), satisfies
+
+    d ≤ |q| |du+nv| + |v| |dr-nq|.
+
+The theorem identifies du+nv with the original determinant pair after
+clearing p and restoring the linear terms. It takes the two pairs as
+inputs. The [Padé extension](PADE.md) constructs such pairs and proves
+their bounds in Lean. The three-prime and earlier modules account for
+50 declarations. The Python checks test the witnesses for t=1 through
+10000 and exhaustively
+exclude every smaller budget for t=1 through 6 by splitting the six
+coefficients into two groups of three.
