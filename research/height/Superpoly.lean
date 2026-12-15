@@ -1,5 +1,5 @@
 import Dyadic
-import Realize
+import SharpSupport
 import SmoothBudget
 set_option autoImplicit false
 set_option warningAsError true
@@ -68,13 +68,18 @@ def Barrier (c F A : ℕ) : Prop :=
   ∀ H w : ℤ, Rep c H w → H ≤ (c:ℤ)^A → w ≠ 0 →
     (↑((c-1)*c):ℤ) ≤ (F:ℤ)*|w|
 
-theorem polynomial_barrier (A : ℕ) :
+theorem smooth_barrier (A : ℕ) :
     ∃ n : ℕ, 0<n ∧ ∃ F : ℕ, 0<F ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀,
-      Barrier (endpoint n k) F A := by
+      Smooth (endpoint n k) ∧ Barrier (endpoint n k) F A := by
   let m := A+1
   obtain ⟨n,hn,d,hs⟩ := smooth_budget (2*m+6) (by omega)
   refine ⟨n,hn,(cutoff n m).factorial,Nat.factorial_pos _,d+A,?_⟩
-  intro k hk H w hr hh hw
+  intro k hk
+  constructor
+  · intro p hp hp7 hd
+    exact (pow_le_pow_right₀ (show 1 ≤ 8*(p:ℤ) by omega)
+      (show 3 ≤ 2*m+6 by omega)).trans_lt (hs (k+1) (by omega) p hp (by omega) hd)
+  intro H w hr hh hw
   obtain ⟨s,u,v,ha,hd,rfl⟩ := hr
   let c := endpoint n k
   let b := (↑(c-1):ℤ)
@@ -109,6 +114,12 @@ theorem polynomial_barrier (A : ℕ) :
     rw [← abs_of_pos hF,← abs_mul]
     exact (dvd_abs _ _).mpr hdiv
   · exact (le_of_not_ge ht).trans (le_mul_of_one_le_left (abs_nonneg _) (by omega))
+
+theorem polynomial_barrier (A : ℕ) :
+    ∃ n : ℕ, 0<n ∧ ∃ F : ℕ, 0<F ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀,
+      Barrier (endpoint n k) F A := by
+  obtain ⟨n,hn,F,hF,d,h⟩ := smooth_barrier A
+  exact ⟨n,hn,F,hF,d,fun k hk => (h k hk).2⟩
 
 theorem least_value {c : ℕ} (hc : 1<c) {w : ℤ}
     (he : (radical c:ℤ)*w = ↑((c-1)*c))
@@ -153,8 +164,8 @@ def Hard (c A : ℕ) : Prop :=
     (∀ H y : ℤ, Rep c H y → y ≠ 0 → w ≤ |y|) ∧
     ∀ H : ℤ, Rep c H w → (c:ℤ)^A < H
 
-theorem cofinal (A N : ℕ) : ∃ c : ℕ, N < c ∧ Hard c A := by
-  obtain ⟨n,hn,F,hF,d,hbar⟩ := polynomial_barrier A
+theorem cofinal_sharp (A N : ℕ) : ∃ c : ℕ, N < c ∧ Smooth c ∧ Hard c A := by
+  obtain ⟨n,hn,F,hF,d,hbar⟩ := smooth_barrier A
   let k := d+F+N
   let c := endpoint n k
   have hk : k+1 < 2^(k+1) := Nat.lt_two_pow_self
@@ -175,27 +186,40 @@ theorem cofinal (A N : ℕ) : ∃ c : ℕ, N < c ∧ Hard c A := by
     change 15 ∣ (2^n:ℕ)^(2^(k+1))-1
     rw [← pow_mul]
     exact Nat.pow_sub_one_dvd_pow_sub_one 2 h4
-  refine ⟨c,by unfold k at hcl; omega,hc,h15,w,hw,heq,⟨H,hrep⟩,?_,?_⟩
+  have hall := hbar k (by unfold k; omega)
+  refine ⟨c,by unfold k at hcl; omega,hall.1,hc,h15,w,hw,heq,⟨H,hrep⟩,?_,?_⟩
   · exact fun _ _ hr hy => least_value hc heq hr hy
   · intro h hr
     by_contra! hh
     have hb : (↑((c-1)*c):ℤ) ≤ (F:ℤ)*|w| :=
-      hbar k (by unfold k; omega) h w hr hh hw.ne'
+      hall.2 h w hr hh hw.ne'
     rw [← heq,abs_of_pos hw] at hb
     exact (not_lt.mpr hb) (mul_lt_mul_of_pos_right (by exact_mod_cast hR : (F:ℤ)<radical c) hw)
 
+theorem cofinal (A N : ℕ) : ∃ c : ℕ, N < c ∧ Hard c A := by
+  obtain ⟨c,hc,_,h⟩ := cofinal_sharp A N
+  exact ⟨c,hc,h⟩
+
 /-- One strictly increasing sequence, with exponent j at its j-th endpoint. -/
-theorem superpolynomial :
-    ∃ C : ℕ → ℕ, StrictMono C ∧ ∀ j : ℕ, Hard (C j) j := by
-  have hall : ∀ A N : ℕ, ∃ c : ℕ, N < c ∧ Hard c A := cofinal
+theorem superpolynomial_sharp :
+    ∃ C : ℕ → ℕ, StrictMono C ∧ ∀ j : ℕ, Smooth (C j) ∧ Hard (C j) j := by
+  have hall : ∀ A N : ℕ, ∃ c : ℕ, N < c ∧ Smooth c ∧ Hard c A := cofinal_sharp
   let f := fun a n => Classical.choose (hall a n)
-  have hf (a n : ℕ) : n < f a n ∧ Hard (f a n) a := Classical.choose_spec (hall a n)
+  have hf (a n : ℕ) : n < f a n ∧ Smooth (f a n) ∧ Hard (f a n) a := Classical.choose_spec (hall a n)
   let C : ℕ → ℕ := Nat.rec (f 0 0) (fun j x => f (j+1) x)
   refine ⟨C,strictMono_nat_of_lt_succ (fun j => (hf (j+1) (C j)).1),?_⟩
   rintro (_|j)
   · exact (hf 0 0).2
   · exact (hf (j+1) (C j)).2
 
+theorem superpolynomial :
+    ∃ C : ℕ → ℕ, StrictMono C ∧ ∀ j : ℕ, Hard (C j) j := by
+  obtain ⟨C,hm,h⟩ := superpolynomial_sharp
+  exact ⟨C,hm,fun j => (h j).2⟩
+
+#print axioms smooth_barrier
+#print axioms cofinal_sharp
+#print axioms superpolynomial_sharp
 #print axioms endpoint_large
 #print axioms radical_large
 #print axioms spacing
